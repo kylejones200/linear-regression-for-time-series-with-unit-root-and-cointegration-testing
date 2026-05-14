@@ -1,7 +1,7 @@
 # Linear Regression for Time Series with Unit Root and Cointegration Testing
 
-**Published:** draft
-**Medium:** [https://medium.com/@kyle-t-jones/linear-regression-for-time-series-with-unit-root-and-cointegration-testing-f78584d54eaf](https://medium.com/@kyle-t-jones/linear-regression-for-time-series-with-unit-root-and-cointegration-testing-f78584d54eaf)
+Published: draft
+Medium: [https://medium.com/@kyle-t-jones/linear-regression-for-time-series-with-unit-root-and-cointegration-testing-f78584d54eaf](https://medium.com/@kyle-t-jones/linear-regression-for-time-series-with-unit-root-and-cointegration-testing-f78584d54eaf)
 
 ## About
 
