@@ -9,6 +9,7 @@ import logging
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+np.random.seed(42)
 
 logger = logging.getLogger(__name__)
 logging.basicConfig(
@@ -18,7 +19,6 @@ logging.basicConfig(
 
 
 
-np.random.seed(42)
 n = 200
 t = np.arange(n)
 
