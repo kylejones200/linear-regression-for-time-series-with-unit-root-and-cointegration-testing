@@ -1,3 +1,7 @@
+---
+canonical_link: "https://medium.com/p/f78584d54eaf"
+---
+
 # Linear Regression for Time Series with Unit Root and Cointegration Testing Time series data often break the assumptions of traditional linear
 regression. Non-stationarity is a common issue, where statistical...
 
@@ -52,4 +56,4 @@ In stock market analysis, cointegration can test if stock prices move together, 
 
 Key Takeaways
 
-Always test for stationarity before using linear regression with time series data. If both series are non-stationary, check for cointegration. Proper testing avoids spurious results and ensures accurate, reliable models. [View original.](https://medium.com/p/f78584d54eaf)
+Always test for stationarity before using linear regression with time series data. If both series are non-stationary, check for cointegration. Proper testing avoids spurious results and ensures accurate, reliable models.
