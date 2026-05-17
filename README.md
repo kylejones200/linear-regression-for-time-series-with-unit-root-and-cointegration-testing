@@ -96,3 +96,11 @@ uv run pytest
 - **ADF p ≤ 0.05** — stationary.
 - **Engle–Granger p < 0.05** — cointegrated; levels regression may be valid if both series are I(1).
 - **Engle–Granger p ≥ 0.05** — not cointegrated; avoid naive levels regression (see scenario 5).
+
+## Disclaimer
+
+Educational/demo code only. Not financial, safety, or engineering advice. Use at your own risk. Verify results independently before any production or operational use.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
