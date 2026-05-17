@@ -26,7 +26,6 @@ def _fetch_fred_csv(
     start: str,
     end: str,
 ) -> pd.DataFrame:
-    """Public FRED graph CSV (no API key). One request per series for reliable parsing."""
     frames = [_fetch_one_csv(sid).rename(sid) for sid in series_ids]
     df = pd.concat(frames, axis=1, join="inner")
     return df.loc[start:end].dropna(how="any")
@@ -46,7 +45,7 @@ def fetch_fred(
         if not df.empty:
             return df
     except Exception:
-        pass  # e.g. Python 3.12+ / broken pandas-datareader → CSV fallback
+        pass
 
     df = _fetch_fred_csv(series_ids, start, end)
     if df.empty:

@@ -1,9 +1,9 @@
-"""ADF and Engle–Granger cointegration helpers for time-series regression checks."""
+"""ADF and Engle–Granger cointegration helpers."""
 
 from __future__ import annotations
 
 import logging
-from typing import Optional
+from pathlib import Path
 
 import matplotlib.pyplot as plt
 import pandas as pd
@@ -34,7 +34,8 @@ def cointegration_analysis(
     name2: str,
     *,
     show_plot: bool = False,
-    plot_title: Optional[str] = None,
+    plot_path: Path | None = None,
+    plot_title: str | None = None,
 ) -> float:
     """OLS y1 ~ y2, ADF on residuals, Engle–Granger coint test. Returns coint p-value."""
     aligned = pd.concat([y1, y2], axis=1, join="inner").dropna()
@@ -54,16 +55,22 @@ def cointegration_analysis(
     else:
         logger.info("  %s and %s are not cointegrated.", name1, name2)
 
-    if show_plot:
-        plt.figure(figsize=(10, 6))
-        plt.plot(residuals.index, residuals.values, label="Residuals", color="blue")
-        plt.axhline(0, linestyle="--", color="red", label="Zero Line")
-        plt.title(plot_title or f"Residuals: {name1} ~ {name2}")
-        plt.xlabel("Time")
-        plt.ylabel("Residual")
-        plt.legend()
-        plt.tight_layout()
-        plt.show()
+    if show_plot or plot_path is not None:
+        fig, ax = plt.subplots(figsize=(10, 6))
+        ax.plot(residuals.index, residuals.values, label="Residuals", color="blue")
+        ax.axhline(0, linestyle="--", color="red", label="Zero Line")
+        ax.set_title(plot_title or f"Residuals: {name1} ~ {name2}")
+        ax.set_xlabel("Time")
+        ax.set_ylabel("Residual")
+        ax.legend()
+        fig.tight_layout()
+        if plot_path is not None:
+            plot_path.parent.mkdir(parents=True, exist_ok=True)
+            fig.savefig(plot_path, dpi=150)
+            logger.info("  Saved plot: %s", plot_path)
+            plt.close(fig)
+        else:
+            plt.show()
 
     return p_value
 
@@ -76,8 +83,9 @@ def analyze_series_triplet(
     scenario_name: str,
     *,
     show_plot: bool = False,
+    plots_dir: Path | None = None,
 ) -> None:
-    """ADF on three series; cointegration on the pair; contrast is the third (often I(0))."""
+    """ADF on three series; cointegration on the pair."""
     logger.info("=" * 72)
     logger.info("Scenario: %s", scenario_name)
     logger.info("Sample: %s to %s (%d observations)", data.index.min(), data.index.max(), len(data))
@@ -87,11 +95,17 @@ def analyze_series_triplet(
     adf_test(data[coint_col_b], coint_col_b)
     adf_test(data[contrast_col], contrast_col)
 
+    plot_path = None
+    if plots_dir is not None:
+        slug = scenario_name.lower().replace(" ", "_")[:60]
+        plot_path = plots_dir / f"{slug}_{coint_col_a}_{coint_col_b}.png"
+
     cointegration_analysis(
         data[coint_col_a],
         data[coint_col_b],
         coint_col_a,
         coint_col_b,
-        show_plot=show_plot,
+        show_plot=show_plot and plot_path is None,
+        plot_path=plot_path,
         plot_title=f"{scenario_name}: residuals ({coint_col_a} ~ {coint_col_b})",
     )
