@@ -1,0 +1,13 @@
+[project]
+name = "linear-regression-cointegration"
+version = "0.1.0"
+description = "Unit-root and cointegration tests on FRED time series"
+requires-python = ">=3.11"
+dependencies = [
+    "matplotlib>=3.7",
+    "numpy>=1.24",
+    "pandas>=2.0",
+    "pandas-datareader>=0.10",
+    "setuptools>=65",
+    "statsmodels>=0.14",
+]

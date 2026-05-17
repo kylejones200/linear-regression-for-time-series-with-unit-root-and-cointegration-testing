@@ -13,20 +13,20 @@ This repo’s main entry point is **`main.py`** (same as `fred_cointegration_exa
 cd linear-regression-for-time-series-with-unit-root-and-cointegration-testing
 ```
 
-### 2. Create a virtual environment and install dependencies
+### 2. Install dependencies with [uv](https://docs.astral.sh/uv/)
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+uv sync
 ```
+
+This creates `.venv` and installs pinned packages from `uv.lock` (declared in `pyproject.toml`).
 
 No FRED API key is required. Data is loaded via `pandas-datareader` when that works on your Python version; otherwise the script falls back to FRED’s public graph CSV (same series, same source).
 
 ### 3. Run all scenarios
 
 ```bash
-python main.py
+uv run python main.py
 ```
 
 You’ll see log output for each scenario: ADF on each series, ADF on OLS residuals, then the Engle–Granger cointegration test.
@@ -35,10 +35,10 @@ Optional flags:
 
 ```bash
 # End sample at a specific date (default: today)
-python main.py --end 2020-12-31
+uv run python main.py --end 2020-12-31
 
 # Show a residual plot after each cointegration pair (blocks until you close each window)
-python main.py --plot
+uv run python main.py --plot
 ```
 
 Requires network access on first run (downloads from FRED).
@@ -66,6 +66,7 @@ Sample windows are set in code: monthly series from **1990-01-01**, daily from *
 |------|---------|
 | **`main.py`** | **Run this** — all FRED scenarios |
 | `fred_cointegration_examples.py` | Same as `main.py` |
+| `pyproject.toml` / `uv.lock` | Dependencies (use `uv sync`) |
 | `fred_data.py` | FRED download (`pandas-datareader` + CSV fallback) |
 | `time_series_tests.py` | ADF and Engle–Granger helpers |
 | `draft_Linear-Regression-...py` | Simulated random-walk demo (optional) |
@@ -89,8 +90,8 @@ Running the draft file **without** `--simulate` runs FRED data (same as `main.py
 
 | Issue | What to do |
 |-------|------------|
-| `pip` / `python` not found | Use `python3` and `python3 -m pip` |
-| Externally managed environment (macOS/Homebrew) | Use the `venv` steps above; do not install into system Python |
+| `uv` not found | Install from [https://docs.astral.sh/uv/getting-started/installation/](https://docs.astral.sh/uv/getting-started/installation/) |
+| Lock out of date after editing `pyproject.toml` | Run `uv lock` then `uv sync` |
 | `pandas_datareader` import errors (e.g. Python 3.14) | Normal — CSV fallback is used automatically |
 | Empty or failed download | Check internet; retry; narrow `--end` if a series has gaps |
 | Plots don’t appear in SSH/headless | Omit `--plot`; rely on log output |
