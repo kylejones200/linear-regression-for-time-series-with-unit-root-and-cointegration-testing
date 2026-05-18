@@ -40,11 +40,9 @@ def cointegration_analysis(
     """OLS y1 ~ y2, ADF on residuals, Engle–Granger coint test. Returns coint p-value."""
     aligned = pd.concat([y1, y2], axis=1, join="inner").dropna()
     s1, s2 = aligned.iloc[:, 0], aligned.iloc[:, 1]
-
     model = OLS(s1, s2).fit()
     residuals = model.resid
     adf_test(residuals, f"Residuals of {name1} ~ {name2}")
-
     coint_stat, p_value, critical_values = coint(s1, s2)
     logger.info("Engle-Granger Cointegration Test (%s vs %s):", name1, name2)
     logger.info("  Test Statistic: %.4f", coint_stat)
@@ -90,11 +88,9 @@ def analyze_series_triplet(
     logger.info("Scenario: %s", scenario_name)
     logger.info("Sample: %s to %s (%d observations)", data.index.min(), data.index.max(), len(data))
     logger.info("=" * 72)
-
     adf_test(data[coint_col_a], coint_col_a)
     adf_test(data[coint_col_b], coint_col_b)
     adf_test(data[contrast_col], contrast_col)
-
     plot_path = None
     if plots_dir is not None:
         slug = scenario_name.lower().replace(" ", "_")[:60]
