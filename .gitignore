@@ -44,3 +44,8 @@ service-account*.json
 .mypy_cache/
 .coverage
 htmlcov/
+# macOS metadata on external volumes
+._*
+.AppleDouble
+# Backup files (may contain secrets)
+*.bak
