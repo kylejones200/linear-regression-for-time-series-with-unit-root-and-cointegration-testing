@@ -1,0 +1,28 @@
+ADF Test for y1:
+Test Statistic: -2.3073
+P-Value: 0.1696
+y1 has a unit root (non-stationary).
+
+ADF Test for y2:
+Test Statistic: -1.8198
+P-Value: 0.3707
+y2 has a unit root (non-stationary).
+
+ADF Test for y3:
+Test Statistic: -4.4490
+P-Value: 0.0002
+y3 is stationary.
+
+ADF Test for Residuals of y1 ~ y2:
+Test Statistic: -2.1540
+P-Value: 0.2233
+Residuals of y1 ~ y2 has a unit root (non-stationary).
+
+Engle-Granger Cointegration Test:
+Test Statistic: -2.1745
+P-Value: 0.4376
+Critical Values: [-3.95232129 -3.36700631 -3.06583125]
+y1 and y2 are not cointegrated.
+
+Saved figure: figures/simulated_series.png
+Saved figure: figures/simulated_residuals.png

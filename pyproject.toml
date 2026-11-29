@@ -1,41 +1,45 @@
 [project]
 name = "linear-regression-cointegration"
 version = "0.1.0"
-description = "Unit-root and cointegration tests on FRED time series"
+description = "Companion code for the Medium article 'Linear Regression for Time Series with Unit Root and Cointegration Testing': ADF and Engle-Granger tests."
 readme = "README.md"
 requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "Kyle Jones" }]
 dependencies = [
-    "pydantic>=2.10.0",
-    "matplotlib>=3.7",
-    "numpy>=1.24",
-    "pandas>=2.0",
-    "pandas-datareader>=0.10",
-    "setuptools>=65",
-    "statsmodels>=0.14",
+    "matplotlib>=3.8",
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "statsmodels>=0.14.4",
 ]
 
 [project.scripts]
 cointegration = "cointegration.cli:main"
 
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.11",
+]
+
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/cointegration"]
 
-[dependency-groups]
-dev = [
-    "pytest>=8.0",
-]
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+extend-exclude = ["article.md"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "PLR2004", "T201"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["PLR2004", "T201"]
+".pre-commit/**" = ["PLR2004"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]
-
-[tool.ruff]
-line-length = 100
-src = ["src", "tests", "scripts"]
-
-[tool.ruff.lint]
-select = ["E", "F", "I", "UP"]
