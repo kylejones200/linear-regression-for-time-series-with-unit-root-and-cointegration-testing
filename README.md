@@ -1,106 +1,90 @@
 # Linear Regression for Time Series with Unit Root and Cointegration Testing
 
-Published: draft  
-Medium: [Linear Regression for Time Series with Unit Root and Cointegration Testing](https://medium.com/@kyle-t-jones/linear-regression-for-time-series-with-unit-root-and-cointegration-testing-f78584d54eaf)
+Companion code for the Medium article
+[Linear Regression for Time Series with Unit Root and Cointegration Testing](https://medium.com/@kyle-t-jones/linear-regression-for-time-series-with-unit-root-and-cointegration-testing-f78584d54eaf)
+(published 2026-05-20). The post as published, with its code, is in [`article.md`](article.md).
 
-Unit-root (ADF) and Engle–Granger cointegration tests on [FRED](https://fred.stlouisfed.org) data, packaged for reuse in scripts and notebooks.
+## What the article shows
+
+A levels regression between two time series is only meaningful when both series are
+stationary, or when both have unit roots and are cointegrated. The article checks this on
+three simulated series:
+
+- `y1`, `y2`: independent random walks (unit roots);
+- `y3`: a noisy sine wave (stationary).
+
+It runs the Augmented Dickey-Fuller (ADF) test on each series, then the Engle-Granger
+two-step test on `y1 ~ y2`: OLS of `y1` on `y2`, ADF on the residuals, and
+`statsmodels.tsa.stattools.coint`. The random walks are independent, so the residuals keep
+a unit root and the pair is not cointegrated: regressing one on the other would be spurious.
 
 ## Quick start
 
-```bash
-uv sync
-uv run cointegration
-```
-
-Plots and exports go under `output/` (gitignored contents; directories are tracked).
+Requires [uv](https://docs.astral.sh/uv/).
 
 ```bash
-# Save residual plots to output/plots/
-uv run cointegration --save-plots
-
-# Interactive plots
-uv run cointegration --plot
-
-# Simulated random-walk demo (article toy example)
-uv run cointegration --simulate --save-plots
-
-# End sample at a fixed date
-uv run cointegration --end 2020-12-31
+uv sync --frozen
+uv run python -m cointegration          # article example, writes output.log and figures/
+uv run python -m cointegration --fred   # also the FRED examples (downloads data)
+uv run pytest -q
 ```
 
-Equivalent: `uv run python -m cointegration`
+Options (defaults are the article's values): `--seed`, `--n-obs`, `--significance`,
+`--figures-dir`, `--no-figures`, `--fred`, `--fred-end`, `--output-log`. Settings live in
+`src/cointegration/config.py`.
 
-## Project layout
+## Results
+
+`uv run python -m cointegration` prints:
 
 ```
-.
-├── src/cointegration/          # installable package
-│   ├── cli.py                  # CLI entry point
-│   ├── config.py               # paths (output/, data/)
-│   ├── data/fred.py            # FRED download
-│   ├── analysis/tests.py       # ADF & cointegration
-│   └── scenarios/              # FRED + simulation workflows
-├── notebooks/                  # exploratory work (e.g. gold/oil)
-├── scripts/simulate.py         # shortcut: --simulate
-├── tests/                      # pytest
-├── output/                     # generated plots (gitignored)
-├── data/                       # optional local cache (gitignored)
-├── docs/article.md             # Medium export
-├── pyproject.toml
-└── uv.lock
+ADF Test for y1:          Test Statistic: -2.3073   P-Value: 0.1696   unit root
+ADF Test for y2:          Test Statistic: -1.8198   P-Value: 0.3707   unit root
+ADF Test for y3:          Test Statistic: -4.4490   P-Value: 0.0002   stationary
+Residuals of y1 ~ y2:     Test Statistic: -2.1540   P-Value: 0.2233   unit root
+Engle-Granger (y1, y2):   Test Statistic: -2.1745   P-Value: 0.4376   not cointegrated
 ```
 
-## FRED scenarios
+The full lines, in the article's wording, are in [`output.log`](output.log). They equal the
+output of the article's code fences (checked by `tests/test_article_parity.py`).
 
-| # | Scenario | Series | Cointegration pair |
-|---|----------|--------|-------------------|
-| 1 | Monthly Treasuries | `TB3MS`, `GS10`, `UNRATE` | 3M vs 10Y |
-| 2 | Daily Treasuries | `DGS3MO`, `DGS10`, `VIXCLS` | 3M vs 10Y |
-| 3 | NASDAQ vs 10Y | `NASDAQCOM`, `DGS10`, `VIXCLS` | NASDAQ vs yield |
-| 4 | CPI | `CPIAUCSL`, `CPILFESL`, `UNRATE` | Headline vs core |
-| 5 | Spurious demo | `CPIAUCSL`, `INDPRO`, `UNRATE` | CPI vs IP |
-| 6 | Stationary audit | `UNRATE`, `VIXCLS`, `DFF` | ADF only |
+Figures: [`figures/simulated_series.png`](figures/simulated_series.png) and
+[`figures/simulated_residuals.png`](figures/simulated_residuals.png).
 
-## Use in Python or notebooks
+## Article section to code
 
-```python
-from cointegration.data import fetch_fred
-from cointegration.analysis import adf_test, cointegration_analysis
+| Article section | Code |
+|---|---|
+| Practical Example: simulate the series | `simulation.simulate_series`, `plotting.plot_series` |
+| Testing for Unit Roots (ADF) | `analysis.check_unit_root`, `analysis.log_unit_root` |
+| Cointegration (Engle-Granger) | `analysis.check_cointegration`, `analysis.log_cointegration` |
+| Visualize the residuals | `plotting.plot_residuals` |
+| Applications (macro and market series) | `fred.run_fred_scenario`, `config.FRED_SCENARIOS` |
+| All sections | `cli.run_simulation_example`, `config.AnalysisConfig` |
 
-gold_oil = fetch_fred(["GOLDAMGBD228NLBM", "DCOILWTICO"], start="2000-01-01", end="2024-12-31")
-adf_test(gold_oil.iloc[:, 0], "gold")
-cointegration_analysis(gold_oil.iloc[:, 0], gold_oil.iloc[:, 1], "gold", "oil")
+## Data
+
+The article's example uses seeded simulated data (seed 42, 200 steps); nothing is
+downloaded. The optional `--fred` examples read public series from the
+[FRED](https://fred.stlouisfed.org) graph CSV endpoint (Treasury yields, NASDAQ, CPI,
+industrial production, unemployment, VIX). Their results change as FRED adds observations,
+so they are not part of `output.log`; pass `--fred-end YYYY-MM-DD` to fix the sample end.
+
+## Layout
+
 ```
-
-Run `uv sync` first so the package is installed in the project environment.
-
-## Development
-
-```bash
-uv sync --all-groups
-uv run pytest
+article.md            the post as published
+src/cointegration/    config.py, simulation.py, analysis.py, fred.py, plotting.py, cli.py
+tests/                analysis, simulation, FRED parsing (mocked), CLI, article parity
+figures/              figures written by the CLI
+output.log            results written by the CLI
 ```
-
-## Troubleshooting
-
-| Issue | What to do |
-|-------|------------|
-| `uv` not found | [Install uv](https://docs.astral.sh/uv/getting-started/installation/) |
-| Dependency changes | `uv lock` then `uv sync` |
-| `pandas_datareader` fails | CSV fallback runs automatically |
-| Headless / SSH | Use `--save-plots` instead of `--plot` |
-
-## Interpreting results
-
-- **ADF p > 0.05** — non-stationary in levels (unit root not rejected).
-- **ADF p ≤ 0.05** — stationary.
-- **Engle–Granger p < 0.05** — cointegrated; levels regression may be valid if both series are I(1).
-- **Engle–Granger p ≥ 0.05** — not cointegrated; avoid naive levels regression (see scenario 5).
 
 ## Disclaimer
 
-Educational/demo code only. Not financial, safety, or engineering advice. Use at your own risk. Verify results independently before any production or operational use.
+Educational/demo code only. Not financial, safety, or engineering advice. Verify results
+independently before any production or operational use.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE).
